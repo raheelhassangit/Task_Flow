@@ -12,6 +12,9 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 from pathlib import Path
 from datetime import timedelta
 
+import os
+from urllib.parse import urlparse, unquote
+
 from celery.schedules import crontab
 from decouple import config, Csv
 
