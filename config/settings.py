@@ -231,6 +231,8 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_TIME_LIMIT = 60
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 
+CELERY_TASK_ALWAYS_EAGER = config("CELERY_TASK_ALWAYS_EAGER", default=False, cast=bool) #NO WORKER NEEDED FOR TESTING PURPOSES
+
 CELERY_BEAT_SCHEDULE = {
     "cleanup-old-notifications": {
         "task": "notifications.tasks.cleanup_old_notifications",
