@@ -37,6 +37,11 @@ ALLOWED_HOSTS = config(
     cast=Csv(),
 )
 
+# Render sets this automatically, so you never hardcode the onrender.com URL
+RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)
+
 
 # Application definition
 
