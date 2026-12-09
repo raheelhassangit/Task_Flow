@@ -282,9 +282,4 @@ else:
     if RENDER_HOST:
         CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_HOST}")
 
-DEFAULT_FROM_EMAIL = config(
-    "DEFAULT_FROM_EMAIL",
-    default=EMAIL_HOST_USER,
-)
-
 EMAIL_TIMEOUT = 20
