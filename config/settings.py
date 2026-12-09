@@ -217,6 +217,8 @@ STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
 
+WHITENOISE_ROOT = BASE_DIR / "frontend_dist"
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
@@ -254,14 +256,20 @@ PASSWORD_RESET_TIMEOUT = 60 * 60
 CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", default="", cast=Csv())
 CORS_EXPOSE_HEADERS = ["Retry-After"]
 
+
 if DEBUG:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 else:
-    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    EMAIL_HOST = config("EMAIL_HOST")
+    # Production: SMTP is blocked on Render's free tier, so we default to an HTTP API
+    EMAIL_BACKEND = config(
+        "EMAIL_BACKEND", default="anymail.backends.brevo.EmailBackend"
+    )
+    ANYMAIL = {"BREVO_API_KEY": config("BREVO_API_KEY", default="")}
+    # Only used if you switch EMAIL_BACKEND back to SMTP (e.g. on a paid plan)
+    EMAIL_HOST = config("EMAIL_HOST", default="")
     EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
-    EMAIL_HOST_USER = config("EMAIL_HOST_USER")
-    EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD")
+    EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+    EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
     EMAIL_USE_TLS = True
 
     # HTTPS hardening (only when DEBUG is off)
@@ -271,3 +279,12 @@ else:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = config("SECURE_HSTS_SECONDS", default=3600, cast=int)
     CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
+    if RENDER_HOST:
+        CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_HOST}")
+
+DEFAULT_FROM_EMAIL = config(
+    "DEFAULT_FROM_EMAIL",
+    default=EMAIL_HOST_USER,
+)
+
+EMAIL_TIMEOUT = 20
