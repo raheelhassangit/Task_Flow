@@ -257,20 +257,24 @@ CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", default="", cast=Csv())
 CORS_EXPOSE_HEADERS = ["Retry-After"]
 
 
+# SMTP details (only used when EMAIL_BACKEND is the SMTP backend)
+EMAIL_HOST = config("EMAIL_HOST", default="")
+EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
+EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 20
+
+ANYMAIL = {"BREVO_API_KEY": config("BREVO_API_KEY", default="")}
+
 if DEBUG:
-    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+    EMAIL_BACKEND = config(
+        "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
+    )
 else:
-    # Production: SMTP is blocked on Render's free tier, so we default to an HTTP API
     EMAIL_BACKEND = config(
         "EMAIL_BACKEND", default="anymail.backends.brevo.EmailBackend"
     )
-    ANYMAIL = {"BREVO_API_KEY": config("BREVO_API_KEY", default="")}
-    # Only used if you switch EMAIL_BACKEND back to SMTP (e.g. on a paid plan)
-    EMAIL_HOST = config("EMAIL_HOST", default="")
-    EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
-    EMAIL_HOST_USER = config("EMAIL_HOST_USER", default="")
-    EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
-    EMAIL_USE_TLS = True
 
     # HTTPS hardening (only when DEBUG is off)
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
@@ -281,5 +285,3 @@ else:
     CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
     if RENDER_HOST:
         CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_HOST}")
-
-EMAIL_TIMEOUT = 20
