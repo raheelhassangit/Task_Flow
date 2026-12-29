@@ -112,6 +112,8 @@ if DATABASE_URL:
             "PASSWORD": unquote(_u.password or ""),
             "HOST": _u.hostname,
             "PORT": str(_u.port or 5432),
+            "OPTIONS": dict(parse_qsl(_u.query)),   # carries sslmode=require
+            "DISABLE_SERVER_SIDE_CURSORS": True,    # needed behind PgBouncer
         }
     }
 else:
