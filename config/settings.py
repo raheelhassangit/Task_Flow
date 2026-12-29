@@ -13,7 +13,7 @@ from pathlib import Path
 from datetime import timedelta
 
 import os
-from urllib.parse import urlparse, unquote
+from urllib.parse import urlparse, unquote, parse_qsl
 
 from celery.schedules import crontab
 from decouple import config, Csv
