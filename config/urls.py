@@ -22,6 +22,7 @@ from drf_spectacular.views import (
     SpectacularRedocView,
     SpectacularSwaggerView,
 )
+from django.conf import settings
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -34,9 +35,11 @@ urlpatterns = [
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
     path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
-    
-    re_path(
-        r"^(?!(?:api|api-auth|admin|static)/).*$",
-        TemplateView.as_view(template_name="index.html"),
-    ),
 ]
+if (settings.BASE_DIR / "frontend_dist" / "index.html").exists():
+    urlpatterns.append(
+        re_path(
+            r"^(?!(?:api|api-auth|admin|static)/).*$",
+            TemplateView.as_view(template_name="index.html"),
+        )
+    )
