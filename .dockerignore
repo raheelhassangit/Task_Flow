@@ -8,3 +8,6 @@ __pycache__/
 staticfiles/
 frontend/node_modules
 frontend/dist
+Oracle_KEYS
+*.key
+*.pem
