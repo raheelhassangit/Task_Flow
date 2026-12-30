@@ -244,12 +244,17 @@ CELERY_BEAT_SCHEDULE = {
     },
 }
 
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-        "LOCATION": f"{REDIS_URL}/1",
+if config("USE_REDIS_CACHE", default=True, cast=bool):
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": f"{REDIS_URL}/1",
+        }
     }
-}
+else:
+    CACHES = {
+        "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+    }
 
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="TaskFlow <noreply@taskflow.local>")
 FRONTEND_URL = config("FRONTEND_URL", default="http://localhost:3000")
