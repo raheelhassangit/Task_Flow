@@ -20,7 +20,7 @@ export default function Register() {
     setError({ message: '', fields: {} })
     try {
       await register(form)
-      navigate('/', { replace: true })
+      navigate('/dashboard', { replace: true })
     } catch (err) {
       setError(parseError(err))
     } finally {

@@ -7,7 +7,7 @@ import Field from '../components/Field'
 export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
-  const from = useLocation().state?.from ?? '/'
+  const from = useLocation().state?.from ?? '/dashboard'
 
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState({ message: '', fields: {} })
