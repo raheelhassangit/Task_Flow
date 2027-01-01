@@ -20,11 +20,47 @@ function BrandMark() {
   )
 }
 
-const steps = [
-  ['01', 'Bring your work together'],
-  ['02', 'Give every task an owner'],
-  ['03', 'Keep the next step visible'],
-]
+function EyeIcon({ visible }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+      {visible ? (
+        <>
+          <path
+            d="M2.5 10s2.7-4.5 7.5-4.5 7.5 4.5 7.5 4.5-2.7 4.5-7.5 4.5S2.5 10 2.5 10Z"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          />
+          <circle cx="10" cy="10" r="2" stroke="currentColor" strokeWidth="1.4" />
+        </>
+      ) : (
+        <>
+          <path
+            d="M3 3l14 14M8.6 5.7A8.8 8.8 0 0 1 10 5.5c4.8 0 7.5 4.5 7.5 4.5a11 11 0 0 1-2.1 2.6M6.1 6.2C3.8 7.5 2.5 10 2.5 10s2.7 4.5 7.5 4.5c.8 0 1.6-.2 2.2-.4"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
+    </svg>
+  )
+}
+
+function PasswordToggle({ visible, onClick, label }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`${visible ? 'Hide' : 'Show'} ${label}`}
+      aria-pressed={visible}
+      className="absolute bottom-2.25 right-3 inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[10px] font-semibold text-[#66745f] hover:text-[#193d34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#577f55]"
+    >
+      <EyeIcon visible={visible} />
+      {visible ? 'Hide' : 'Show'}
+    </button>
+  )
+}
 
 export default function Register() {
   const { register } = useAuth()
@@ -35,9 +71,12 @@ export default function Register() {
     last_name: '',
     email: '',
     password: '',
+    confirm_password: '',
   })
   const [error, setError] = useState({ message: '', fields: {} })
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const set = (key) => (e) => {
     const value = e.target.value
@@ -46,11 +85,21 @@ export default function Register() {
 
   async function onSubmit(e) {
     e.preventDefault()
-    setBusy(true)
     setError({ message: '', fields: {} })
 
+    if (form.password !== form.confirm_password) {
+      setError({
+        message: 'The passwords do not match. Please check them and try again.',
+        fields: { confirm_password: 'Enter the same password in both fields.' },
+      })
+      return
+    }
+
+    setBusy(true)
+
     try {
-      await register(form)
+      const { confirm_password, ...registrationData } = form
+      await register(registrationData)
       navigate('/dashboard', { replace: true })
     } catch (err) {
       setError(parseError(err))
@@ -76,7 +125,7 @@ export default function Register() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full bg-[#e8ebd9] sm:-right-20 sm:-top-36 sm:h-[28rem] sm:w-[28rem]"
+        className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full bg-[#e8ebd9] sm:-right-20 sm:-top-36 sm:h-112 sm:w-md"
       />
       <div
         aria-hidden="true"
@@ -89,7 +138,7 @@ export default function Register() {
           <span className="text-[17px] font-semibold tracking-[-0.04em]">TaskFlow</span>
         </Link>
 
-        <p className="text-[13px] text-[#747b73]">
+        {/* <p className="text-[13px] text-[#747b73]">
           Already have an account?{' '}
           <Link
             to="/login"
@@ -97,7 +146,7 @@ export default function Register() {
           >
             Log in
           </Link>
-        </p>
+        </p> */}
       </header>
 
       <div className="relative z-10 mx-auto grid min-h-[calc(100vh-76px)] max-w-7xl items-center gap-12 px-5 pb-12 pt-6 sm:px-8 md:gap-16 lg:grid-cols-[1fr_0.9fr] lg:px-12 lg:pb-16">
@@ -115,7 +164,11 @@ export default function Register() {
           </p>
 
           <div className="mt-9 space-y-3">
-            {steps.map(([number, label]) => (
+            {[
+              ['01', 'Bring your work together'],
+              ['02', 'Give every task an owner'],
+              ['03', 'Keep the next step visible'],
+            ].map(([number, label]) => (
               <div key={number} className="flex items-center gap-3">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full border border-[#dfe4d7] text-[9px] font-semibold text-[#718064]">
                   {number}
@@ -135,21 +188,13 @@ export default function Register() {
                 <span className="mt-2 block h-1.5 w-14 rounded-full bg-[#eff0eb]" />
               </div>
               <div className="space-y-2.5 px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <span className="h-4 w-4 rounded-full bg-[#e8eee2]" />
-                  <span className="h-1.5 w-28 rounded-full bg-[#e9ebe5]" />
-                  <span className="ml-auto h-4 w-10 rounded-full bg-[#f6e4d9]" />
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-4 w-4 rounded-full bg-[#f1e3c9]" />
-                  <span className="h-1.5 w-24 rounded-full bg-[#e9ebe5]" />
-                  <span className="ml-auto h-4 w-10 rounded-full bg-[#eceee6]" />
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-4 w-4 rounded-full bg-[#e4e2ef]" />
-                  <span className="h-1.5 w-20 rounded-full bg-[#e9ebe5]" />
-                  <span className="ml-auto h-4 w-10 rounded-full bg-[#f2efe8]" />
-                </div>
+                {['bg-[#f6e4d9]', 'bg-[#eceee6]', 'bg-[#f2efe8]'].map((color, index) => (
+                  <div key={color} className="flex items-center gap-2">
+                    <span className={`h-4 w-4 rounded-full ${index === 0 ? 'bg-[#e8eee2]' : index === 1 ? 'bg-[#f1e3c9]' : 'bg-[#e4e2ef]'}`} />
+                    <span className="h-1.5 w-24 rounded-full bg-[#e9ebe5]" />
+                    <span className={`ml-auto h-4 w-10 rounded-full ${color}`} />
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -178,7 +223,7 @@ export default function Register() {
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-[470px]">
+        <section className="mx-auto w-full max-w-117.5">
           <div className="rounded-[22px] border border-[#e6e6dc] bg-white p-5 shadow-[0_24px_60px_-40px_rgba(32,41,35,0.28)] sm:rounded-[26px] sm:p-8">
             <div className="mb-7">
               <div className="mb-5 lg:hidden">
@@ -235,21 +280,52 @@ export default function Register() {
                 required
               />
 
-              <Field
-                variant="brand"
-                label="Password"
-                type="password"
-                value={form.password}
-                onChange={set('password')}
-                error={error.fields.password}
-                autoComplete="new-password"
-                required
-              />
+              <div className="relative">
+                <Field
+                  variant="brand"
+                  label="Password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={form.password}
+                  onChange={set('password')}
+                  error={error.fields.password}
+                  autoComplete="new-password"
+                  inputClassName="pr-16"
+                  required
+                />
+                <PasswordToggle
+                  visible={showPassword}
+                  onClick={() => setShowPassword((current) => !current)}
+                  label="password"
+                />
+              </div>
+
+              <div className="relative">
+                <Field
+                  variant="brand"
+                  label="Confirm password"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  value={form.confirm_password}
+                  onChange={set('confirm_password')}
+                  error={error.fields.confirm_password}
+                  autoComplete="new-password"
+                  inputClassName="pr-16"
+                  required
+                />
+                <PasswordToggle
+                  visible={showConfirmPassword}
+                  onClick={() => setShowConfirmPassword((current) => !current)}
+                  label="confirmation password"
+                />
+              </div>
+
+              <p className="pt-1 text-[11px] leading-5 text-[#7d847b]">
+                By creating an account, you agree to our Privacy Policy and Terms of Service.
+              </p>
 
               <button
                 type="submit"
                 disabled={busy}
-                className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#193d34] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#285446] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#577f55] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-1 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#193d34] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#285446] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#577f55] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy ? (
                   <>
@@ -286,10 +362,6 @@ export default function Register() {
               </Link>
             </p>
           </div>
-
-          <p className="mt-5 text-center text-[10px] leading-5 text-[#92968e]">
-            Your account gives you one place to follow projects, tasks and team updates.
-          </p>
         </section>
       </div>
     </main>
