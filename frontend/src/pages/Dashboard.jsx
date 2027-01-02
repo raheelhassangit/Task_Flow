@@ -35,7 +35,7 @@ function MetricCard({ label, value, detail, accent = 'text-[#29332b]' }) {
   return (
     <article className="rounded-2xl border border-[#e6e6dc] bg-white p-4 shadow-[0_12px_30px_-26px_rgba(32,41,35,.3)] sm:p-5">
       <p className="text-[11px] font-medium text-[#7d847b]">{label}</p>
-      <p className={`mt-2 text-[28px] font-semibold leading-none tracking-[-0.05em] ${accent}`}>
+      <p className={`mt-2 text-[28px] font-semibold leading-none tracking-tighter ${accent}`}>
         {value}
       </p>
       {detail && <p className="mt-2 text-[10px] text-[#92968e]">{detail}</p>}

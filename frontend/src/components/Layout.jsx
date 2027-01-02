@@ -37,7 +37,7 @@ export default function Layout() {
             <span className="text-[15px] font-semibold tracking-[-0.04em]">TaskFlow</span>
           </Link>
 
-          <nav aria-label="Workspace navigation" className="order-3 flex w-full gap-1 sm:order-none sm:ml-6 sm:w-auto">
+          <nav aria-label="Workspace navigation" className="order-3 flex w-full gap-1 sm:order-0 sm:ml-6 sm:w-auto">
             <NavLink to="/dashboard" className={linkClass}>
               Dashboard
             </NavLink>
