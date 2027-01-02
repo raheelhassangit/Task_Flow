@@ -32,7 +32,7 @@ export default function Layout() {
     <div className="min-h-screen bg-[#f7f6f1] text-[#202923]">
       <header className="border-b border-[#e8e7df] bg-[#f7f6f1]/95">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-5 py-3 sm:flex-nowrap sm:px-8 lg:px-12">
-          <Link to="/dashboard" className="inline-flex shrink-0 items-center gap-2.5">
+          <Link to="/" className="inline-flex shrink-0 items-center gap-2.5">
             <BrandMark />
             <span className="text-[15px] font-semibold tracking-[-0.04em]">TaskFlow</span>
           </Link>
